@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow — Class 9 & 10 Daily Routine & Syllabus Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.8); }
+        
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1rem;
+        }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        @media (min-width: 1280px) { .masonry-grid { column-count: 4; } }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1rem;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ring-progress {
+            transition: stroke-dashoffset 0.45s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+    <!-- Main App Container -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-64 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex-shrink-0 z-30 sticky top-0 lg:h-screen flex flex-col justify-between">
+            <div>
+                <!-- Logo & Brand -->
+                <div class="p-4 lg:p-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-tight leading-none">StudyFlow</h1>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">NCERT 9 & 10 Planner</span>
+                        </div>
+                    </div>
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Dark/Light Mode">
+                        <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="p-2 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-calendar-check text-base"></i>
+                        <span>Daily Dashboard</span>
+                        <span id="badge-today-count" class="ml-auto bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+                    </button>
+
+                    <button onclick="switchTab('upcoming')" id="nav-upcoming" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-calendar-days text-base"></i>
+                        <span>Upcoming Syllabus</span>
+                        <span id="badge-upcoming-count" class="ml-auto bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+                    </button>
+
+                    <button onclick="switchTab('syllabus')" id="nav-syllabus" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-book-open-reader text-base"></i>
+                        <span>Syllabus Manager</span>
+                    </button>
+
+                    <button onclick="switchTab('notes')" id="nav-notes" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-note-sticky text-base"></i>
+                        <span>Sticky Notes</span>
+                        <span id="badge-notes-count" class="ml-auto bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Active Class Selector & Reset Option -->
+            <div class="hidden lg:block p-4 m-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Active Focus Class</label>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-xl mb-3">
+                    <button onclick="setGlobalClass('9')" id="global-cls-9" class="py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-800 shadow text-indigo-600 dark:text-indigo-400">Class 9</button>
+                    <button onclick="setGlobalClass('10')" id="global-cls-10" class="py-1.5 text-xs font-bold rounded-lg transition text-slate-600 dark:text-slate-400">Class 10</button>
+                </div>
+                <button onclick="openResetModal()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Default NCERT Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            
+            <!-- ========================================== -->
+            <!-- VIEW 1: DAILY ROUTINE DASHBOARD            -->
+            <!-- ========================================== -->
+            <section id="view-dashboard" class="space-y-6 fade-in">
+                <!-- Header Banner -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span id="current-date-display">Today's Study Plan</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Aaj Ka Study Routine</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Apne daily chapters, sub-topics aur important pinned notes ko yahan track karein.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="openAddRoutineModal()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Schedule Chapter / Topic</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Overview Row -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Today's Tasks</span>
+                            <span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+                        </div>
+                        <p id="stat-total-today" class="text-2xl font-bold mt-2">0</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Scheduled for today</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Completed Today</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+                        </div>
+                        <p id="stat-done-today" class="text-2xl font-bold mt-2 text-emerald-600 dark:text-emerald-400">0</p>
+                        <p id="stat-percent-today" class="text-xs text-slate-400 mt-0.5">0% Daily Goal</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Overall Syllabus</span>
+                            <span class="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></span>
+                        </div>
+                        <p id="stat-syllabus-progress" class="text-2xl font-bold mt-2">0%</p>
+                        <p id="stat-syllabus-fraction" class="text-xs text-slate-400 mt-0.5">0 / 0 Chapters</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Upcoming Planned</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-calendar-week"></i></span>
+                        </div>
+                        <p id="stat-upcoming-tasks" class="text-2xl font-bold mt-2">0</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Tomorrow & future dates</p>
+                    </div>
+                </div>
+
+                <!-- Dashboard Main Two-Column Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Left 2 Columns: Today's Study Queue -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                                    <h3 class="font-bold text-lg">Aaj Padhne Wale Topics & Chapters</h3>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="clearCompletedRoutine(getTodayStr())" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                        Clear Completed
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Add Inline Bar -->
+                            <div class="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="quick-task-input" placeholder="Jaldi task likhein (e.g. Maths Ch-1 Ex 1.1 Revise)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeypress="if(event.key==='Enter') addQuickRoutineTask()">
+                                <input type="date" id="quick-task-date" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <select id="quick-task-time" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="Morning">🌅 Morning</option>
+                                    <option value="Afternoon">☀️ Afternoon</option>
+                                    <option value="Evening" selected>🌆 Evening</option>
+                                    <option value="Night">🌙 Night</option>
+                                </select>
+                                <button onclick="addQuickRoutineTask()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-semibold hover:opacity-90 transition">
+                                    Add
+                                </button>
+                            </div>
+
+                            <!-- Routine List -->
+                            <div id="today-routine-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[540px] overflow-y-auto">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Front Pinned Sticky Notes -->
+                    <div class="space-y-4">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-thumbtack text-amber-500"></i>
+                                    <h3 class="font-bold text-lg">Pinned Sticky Notes</h3>
+                                </div>
+                                <button onclick="switchTab('notes')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    + New Note
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Notes page se pin kiye gaye important formulas aur reminders yahan front par dikhte hain.</p>
+                            
+                            <div id="dashboard-pinned-notes" class="space-y-3">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: UPCOMING SYLLABUS & SCHEDULE PAGE  -->
+            <!-- ========================================== -->
+            <section id="view-upcoming" class="hidden space-y-6 fade-in">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wider mb-1">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                            <span>Future Study Planner</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Upcoming Syllabus & Tasks</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kal (Tomorrow) aur aane wali kisi bhi date ke liye scheduled chapters aur topics yahan showcase hote hain.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="openAddRoutineModal(null, null, null, null, '', getTomorrowStr())" class="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 transition flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                            <span>Add Chapter for Tomorrow / Future Date</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar for Upcoming -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <button onclick="setUpcomingFilter('all')" id="up-filter-all" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">All Upcoming</button>
+                        <button onclick="setUpcomingFilter('tomorrow')" id="up-filter-tomorrow" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Tomorrow Only</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500">Jump to Date:</label>
+                        <input type="date" id="upcoming-date-filter" onchange="setUpcomingFilter('custom')" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        <button onclick="clearUpcomingDateFilter()" class="text-xs text-slate-400 hover:text-slate-600 px-2">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Upcoming Grouped Cards Container -->
+                <div id="upcoming-syllabus-container" class="space-y-6">
+                    <!-- Injected dynamically -->
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- VIEW 3: SYLLABUS MANAGEMENT PAGE           -->
+            <!-- ========================================== -->
+            <section id="view-syllabus" class="hidden space-y-6 fade-in">
+                <!-- Header & Controls -->
+                <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Syllabus Manager (Class 9 & 10)</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Circular progress rings ke saath chapters & sub-chapters track karein, notes + links jodein, aur Stage/Q&A status set karein.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openAddSubjectModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-folder-plus"></i>
+                                <span>New Subject</span>
+                            </button>
+                            <button onclick="openAddSubSubjectModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project"></i>
+                                <span>Divide Subject (Part/Sub-Subject)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Class Switcher & Search Filter -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start">
+                            <button onclick="selectSyllabusClass('9')" id="syl-tab-9" class="px-5 py-2 rounded-lg text-sm font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+                                Class 9 (New NCF)
+                            </button>
+                            <button onclick="selectSyllabusClass('10')" id="syl-tab-10" class="px-5 py-2 rounded-lg text-sm font-bold transition text-slate-600 dark:text-slate-400">
+                                Class 10 (CBSE Board)
+                            </button>
+                        </div>
+
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="syllabus-search" oninput="renderSyllabus()" placeholder="Search subject, chapter, ya sub-chapter..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Subject Pills with Live Circular Progress Rings -->
+                    <div id="subject-pills-container" class="flex items-center gap-2.5 overflow-x-auto pb-1.5">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Selected Subject Hierarchy Tree -->
+                <div id="syllabus-content-area" class="space-y-5">
+                    <!-- Injected dynamically -->
+                </div>
+            </section>
+
+
+            <!-- ========================================== -->
+            <!-- VIEW 4: GOOGLE KEEP-STYLE STICKY NOTES     -->
+            <!-- ========================================== -->
+            <section id="view-notes" class="hidden space-y-6 fade-in">
+                <!-- Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Study Sticky Notes</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Google Keep jaisa note board — checklists, color labels, aur <span class="font-semibold text-amber-600 dark:text-amber-400">Pin to Dashboard Front</span> facility ke saath.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="notes-search" oninput="renderNotes()" placeholder="Search notes..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Google Keep Style Note Creator Card -->
+                <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md p-4 transition-all" id="note-creator-box">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <input type="text" id="new-note-title" placeholder="Note Title (e.g., Physics Mirror Formulas)..." class="w-full font-bold text-base bg-transparent focus:outline-none placeholder:text-slate-400">
+                        <button onclick="toggleNewNotePin()" id="new-note-pin-btn" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Pin to Dashboard Front">
+                            <i class="fa-solid fa-thumbtack"></i>
+                        </button>
+                    </div>
+                    <textarea id="new-note-content" rows="3" placeholder="Take a note... (Har line ko checklist item banane ke liye neeche Checklist mode chunein)" class="w-full text-sm bg-transparent resize-none focus:outline-none placeholder:text-slate-400"></textarea>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setNewNoteColor('default')" class="w-6 h-6 rounded-full border border-slate-300 bg-white dark:bg-slate-800 ring-2 ring-indigo-500 color-dot" data-color="default" title="Default"></button>
+                            <button onclick="setNewNoteColor('amber')" class="w-6 h-6 rounded-full bg-amber-200 border border-amber-300 color-dot" data-color="amber" title="Yellow"></button>
+                            <button onclick="setNewNoteColor('emerald')" class="w-6 h-6 rounded-full bg-emerald-200 border border-emerald-300 color-dot" data-color="emerald" title="Mint Green"></button>
+                            <button onclick="setNewNoteColor('sky')" class="w-6 h-6 rounded-full bg-sky-200 border border-sky-300 color-dot" data-color="sky" title="Sky Blue"></button>
+                            <button onclick="setNewNoteColor('rose')" class="w-6 h-6 rounded-full bg-rose-200 border border-rose-300 color-dot" data-color="rose" title="Rose Pink"></button>
+                            <button onclick="setNewNoteColor('violet')" class="w-6 h-6 rounded-full bg-violet-200 border border-violet-300 color-dot" data-color="violet" title="Lavender"></button>
+                            
+                            <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1"></span>
+                            
+                            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                <input type="checkbox" id="new-note-checklist" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <i class="fa-regular fa-square-check"></i> Checklist
+                            </label>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="new-note-tag" placeholder="Tag (e.g. Class 10)" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none">
+                            <button onclick="createStickyNote()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                                Save Note
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pinned Section -->
+                <div id="notes-pinned-wrapper" class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-thumbtack text-amber-500"></i> Pinned (Visible on Dashboard Front)
+                    </h4>
+                    <div id="notes-pinned-grid" class="masonry-grid"></div>
+                </div>
+
+                <!-- Others Section -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Other Notes</h4>
+                    <div id="notes-others-grid" class="masonry-grid"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS FOR INTERACTIVE ACTIONS             -->
+    <!-- ========================================== -->
+
+    <!-- Modal 1: Add Chapter / Topic to Today / Tomorrow / Custom Date -->
+    <div id="modal-add-routine" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">Schedule Chapter / Sub-Chapter</h3>
+                <button onclick="closeModal('modal-add-routine')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <!-- Date Selection Quick Pills + Custom Date Picker -->
+                <div class="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 space-y-2">
+                    <label class="text-xs font-bold text-indigo-700 dark:text-indigo-300 block">Target Date (Kab Padhna Hai?)</label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="setRoutineModalDatePreset('today')" id="btn-date-today" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Today</button>
+                        <button type="button" onclick="setRoutineModalDatePreset('tomorrow')" id="btn-date-tomorrow" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">Tomorrow</button>
+                        <input type="date" id="routine-sel-date" onchange="syncRoutineDatePresetButtons()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 block mb-1">Class</label>
+                        <select id="routine-sel-class" onchange="populateRoutineSubjects()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="9">Class 9</option>
+                            <option value="10">Class 10</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 block mb-1">Time Slot</label>
+                        <select id="routine-sel-slot" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Morning">🌅 Morning (6 AM - 12 PM)</option>
+                            <option value="Afternoon">☀️ Afternoon (12 PM - 5 PM)</option>
+                            <option value="Evening">🌆 Evening (5 PM - 9 PM)</option>
+                            <option value="Night">🌙 Night (9 PM - 12 AM)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 block mb-1">Subject</label>
+                    <select id="routine-sel-subject" onchange="populateRoutineSubSubjects()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 block mb-1">Part / Sub-Subject</label>
+                    <select id="routine-sel-subsubject" onchange="populateRoutineChapters()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 block mb-1">Chapter</label>
+                    <select id="routine-sel-chapter" onchange="populateRoutineTopics()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-slate-500 block mb-1">Specific Sub-Chapter / Divided Part (Optional)</label>
+                    <select id="routine-sel-topic" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        <option value="">-- Poora Chapter Padhna Hai --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="closeModal('modal-add-routine')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button onclick="confirmAddRoutineFromSyllabus()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Save to Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Generic Input Modal (Rename / Add Subject / Divide Chapter / Add Dropdown Option) -->
+    <div id="modal-input" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-input-title" class="text-lg font-bold">Title</h3>
+                <button onclick="closeModal('modal-input')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p id="modal-input-desc" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            <input type="text" id="modal-input-field" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeypress="if(event.key==='Enter') submitInputModal()">
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-input')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button onclick="submitInputModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Edit Sticky Note Modal -->
+    <div id="modal-edit-note" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">Edit Sticky Note</h3>
+                <button onclick="closeModal('modal-edit-note')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="edit-note-id">
+            <input type="text" id="edit-note-title" placeholder="Note Title" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm">
+            <textarea id="edit-note-content" rows="5" placeholder="Note content..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+            <div class="flex items-center justify-between gap-2">
+                <input type="text" id="edit-note-tag" placeholder="Tag" class="w-32 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+                    <input type="checkbox" id="edit-note-checklist" class="rounded text-indigo-600"> Checklist Mode
+                </label>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="closeModal('modal-edit-note')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button onclick="saveEditedNote()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Update Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Reset Confirmation Modal -->
+    <div id="modal-reset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <h3 class="text-lg font-bold text-rose-600">Reset Default NCERT Syllabus?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Isse aapke custom edits hat jayenge aur Class 9 aur Class 10 ka fresh NCERT syllabus load ho jayega.</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-reset')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button onclick="confirmResetData()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Yes, Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-msg">Saved!</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATE HELPERS (LOCAL YYYY-MM-DD)
+        // =========================================================================
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getTodayStr() {
+            return formatDateISO(new Date());
+        }
+
+        function getTomorrowStr() {
+            const d = new Date();
+            d.setDate(d.getDate() + 1);
+            return formatDateISO(d);
+        }
+
+        function formatHumanDate(dateStr) {
+            if (!dateStr) return 'Today';
+            const today = getTodayStr();
+            const tomorrow = getTomorrowStr();
+            if (dateStr === today) return 'Today';
+            if (dateStr === tomorrow) return 'Tomorrow';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // =========================================================================
+        // 2. COMPLETE DEFAULT NCERT SYLLABUS DATA
+        // =========================================================================
+        const DEFAULT_SYLLABUS = {
+            "9": [
+                {
+                    id: "c9-math",
+                    name: "Mathematics (Ganita Manjari)",
+                    icon: "fa-calculator",
+                    subSubjects: [
+                        {
+                            id: "c9-math-p1",
+                            name: "Part 1 (Chapters 1–8)",
+                            chapters: [
+                                { id: "c9m1", title: "Ch 1: Orienting Yourself: The Use of Coordinates", completed: false, subTopics: ["Part 1: Cartesian Plane & Axes", "Part 2: Plotting Points & Distance Basics"] },
+                                { id: "c9m2", title: "Ch 2: Introduction to Linear Polynomials", completed: false, subTopics: [] },
+                                { id: "c9m3", title: "Ch 3: The World of Numbers", completed: false, subTopics: [] },
+                                { id: "c9m4", title: "Ch 4: Exploring Algebraic Identities", completed: false, subTopics: [] },
+                                { id: "c9m5", title: "Ch 5: I'm Up and Down, and Round and Round (Circles)", completed: false, subTopics: [] },
+                                { id: "c9m6", title: "Ch 6: Measuring Space: Perimeter and Area", completed: false, subTopics: [] },
+                                { id: "c9m7", title: "Ch 7: The Mathematics of Maybe: Introduction to Probability", completed: false, subTopics: [] },
+                                { id: "c9m8", title: "Ch 8: Predicting What Comes Next?: Sequences & Progressions", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c9-math-p2",
+                            name: "Part 2 (Chapters 9–14)",
+                            chapters: [
+                                { id: "c9m9", title: "Ch 9: Propositions and their Converses", completed: false, subTopics: [] },
+                                { id: "c9m10", title: "Ch 10: How Quantities Combine: Understanding Data", completed: false, subTopics: [] },
+                                { id: "c9m11", title: "Ch 11: The World of Algorithms", completed: false, subTopics: [] },
+                                { id: "c9m12", title: "Ch 12: Quadrilaterals", completed: false, subTopics: [] },
+                                { id: "c9m13", title: "Ch 13: Two Variables, One Line", completed: false, subTopics: [] },
+                                { id: "c9m14", title: "Ch 14: Math of Space: Surface Area and Volume", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c9-sst",
+                    name: "Social Science (Understanding Society)",
+                    icon: "fa-earth-asia",
+                    subSubjects: [
+                        {
+                            id: "c9-sst-p1",
+                            name: "Part 1: India & Beyond (Ch 1–9)",
+                            chapters: [
+                                { id: "c9s1", title: "Ch 1: Understanding Social Science", completed: false, subTopics: [] },
+                                { id: "c9s2", title: "Ch 2: Shaping of the Earth's Surface (Geography)", completed: false, subTopics: [] },
+                                { id: "c9s3", title: "Ch 3: Atmosphere and Climate (Geography)", completed: false, subTopics: [] },
+                                { id: "c9s4", title: "Ch 4: Early Humans and Beginning of Civilization (History)", completed: false, subTopics: [] },
+                                { id: "c9s5", title: "Ch 5: State and Society up to 1000 CE (History)", completed: false, subTopics: [] },
+                                { id: "c9s6", title: "Ch 6: Understanding Democracy (Pol. Science)", completed: false, subTopics: [] },
+                                { id: "c9s7", title: "Ch 7: Elections (Pol. Science)", completed: false, subTopics: [] },
+                                { id: "c9s8", title: "Ch 8: Building Blocks in Economics: Problem of Choice", completed: false, subTopics: [] },
+                                { id: "c9s9", title: "Ch 9: The Price Puzzle: What Drives the Market", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c9-sst-p2",
+                            name: "Part 2: India & Beyond (Ch 1–6)",
+                            chapters: [
+                                { id: "c9s10", title: "Ch 1: Oceans and Life (Geography)", completed: false, subTopics: [] },
+                                { id: "c9s11", title: "Ch 2: Life on Earth (Geography)", completed: false, subTopics: [] },
+                                { id: "c9s12", title: "Ch 3: Resistance and Resilience 1000–1700 CE (History)", completed: false, subTopics: [] },
+                                { id: "c9s13", title: "Ch 4: Governance and Public Policy (Pol. Science)", completed: false, subTopics: [] },
+                                { id: "c9s14", title: "Ch 5: Managing Your Personal Finances (Economics)", completed: false, subTopics: [] },
+                                { id: "c9s15", title: "Ch 6: From Ideas to Startups (Economics)", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c9-sci",
+                    name: "Science (Exploration)",
+                    icon: "fa-flask",
+                    subSubjects: [
+                        {
+                            id: "c9-sci-phy",
+                            name: "Physics",
+                            chapters: [
+                                { id: "c9sc4", title: "Ch 4: Describing Motion Around Us", completed: false, subTopics: ["Part 1: Distance, Displacement & Speed", "Part 2: Equations of Motion & Graphs"] },
+                                { id: "c9sc6", title: "Ch 6: How Forces Affect Motion", completed: false, subTopics: [] },
+                                { id: "c9sc7", title: "Ch 7: Work, Energy and Simple Machines", completed: false, subTopics: [] },
+                                { id: "c9sc10", title: "Ch 10: Sound Waves: Characteristics and Applications", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c9-sci-chem",
+                            name: "Chemistry",
+                            chapters: [
+                                { id: "c9sc5", title: "Ch 5: Exploring Mixtures and their Separation", completed: false, subTopics: [] },
+                                { id: "c9sc8", title: "Ch 8: Journey Inside the Atom", completed: false, subTopics: [] },
+                                { id: "c9sc9", title: "Ch 9: Atomic Foundations of Matter", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c9-sci-bio",
+                            name: "Biology & Earth Science",
+                            chapters: [
+                                { id: "c9sc1", title: "Ch 1: Exploration: Entering the World of Secondary Science", completed: false, subTopics: [] },
+                                { id: "c9sc2", title: "Ch 2: Cell: The Building Block of Life", completed: false, subTopics: [] },
+                                { id: "c9sc3", title: "Ch 3: Tissues in Action", completed: false, subTopics: [] },
+                                { id: "c9sc11", title: "Ch 11: Reproduction: How Life Continues", completed: false, subTopics: [] },
+                                { id: "c9sc12", title: "Ch 12: Patterns in Life: Diversity and Classification", completed: false, subTopics: [] },
+                                { id: "c9sc13", title: "Ch 13: Earth as a System: Energy, Matter and Life", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c9-eng",
+                    name: "English (Kaveri)",
+                    icon: "fa-book",
+                    subSubjects: [
+                        {
+                            id: "c9-eng-kaveri",
+                            name: "Kaveri Reader (Units 1–8)",
+                            chapters: [
+                                { id: "c9e1", title: "Unit 1: How I Taught My Grandmother to Read | Bharat Our Land", completed: false, subTopics: [] },
+                                { id: "c9e2", title: "Unit 2: The Pot Maker | Gifts of Grace", completed: false, subTopics: [] },
+                                { id: "c9e3", title: "Unit 3: Winds of Change | Canvas of Soil", completed: false, subTopics: [] },
+                                { id: "c9e4", title: "Unit 4: Vitamin-M | I Cannot Remember My Mother", completed: false, subTopics: [] },
+                                { id: "c9e5", title: "Unit 5: The World of Limitless Possibilities | Nine Gold Medals", completed: false, subTopics: [] },
+                                { id: "c9e6", title: "Unit 6: Twin Melodies | A Friend Found in Music", completed: false, subTopics: [] },
+                                { id: "c9e7", title: "Unit 7: Carrier of Words | Words", completed: false, subTopics: [] },
+                                { id: "c9e8", title: "Unit 8: Follow That Dream | Believe in Yourself", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c9-hin",
+                    name: "Hindi (गंगा - Ganga)",
+                    icon: "fa-language",
+                    subSubjects: [
+                        {
+                            id: "c9-hin-gadya",
+                            name: "गद्य-खंड (Prose)",
+                            chapters: [
+                                { id: "c9h1", title: "1. दो बैलों की कथा (प्रेमचंद)", completed: false, subTopics: [] },
+                                { id: "c9h2", title: "2. क्या लिखूँ? (पदुमलाल पुन्नालाल बख्शी)", completed: false, subTopics: [] },
+                                { id: "c9h3", title: "3. संवादहीन (शेखर जोशी)", completed: false, subTopics: [] },
+                                { id: "c9h4", title: "4. ऐसी भी बातें होती हैं (यतीन्द्र मिश्र)", completed: false, subTopics: [] },
+                                { id: "c9h5", title: "5. आखिरी चट्टान तक (मोहन राकेश)", completed: false, subTopics: [] },
+                                { id: "c9h6", title: "6. रीढ़ की हड्डी (जगदीशचंद्र माथुर)", completed: false, subTopics: [] },
+                                { id: "c9h7", title: "7. मैं और मेरा देश (कन्हैयालाल मिश्र 'प्रभाकर')", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c9-hin-kavya",
+                            name: "काव्य-खंड (Poetry)",
+                            chapters: [
+                                { id: "c9h8", title: "8. पद (रैदास)", completed: false, subTopics: [] },
+                                { id: "c9h9", title: "9. राम-लक्ष्मण-परशुराम संवाद (तुलसीदास)", completed: false, subTopics: [] },
+                                { id: "c9h10", title: "10. भारति, जय, विजयकरे! (सूर्यकांत त्रिपाठी 'निराला')", completed: false, subTopics: [] },
+                                { id: "c9h11", title: "11. झाँसी की रानी (सुभद्रा कुमारी चौहान)", completed: false, subTopics: [] },
+                                { id: "c9h12", title: "12. घर की याद (भवानीप्रसाद मिश्र)", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c9-san",
+                    name: "Sanskrit (शारदा - Sharda)",
+                    icon: "fa-om",
+                    subSubjects: [
+                        {
+                            id: "c9-san-main",
+                            name: "शारदा (पाठ 1–11)",
+                            chapters: [
+                                { id: "c9sn1", title: "1. सत्यं शिवं सुन्दरं संस्कृतम्", completed: false, subTopics: [] },
+                                { id: "c9sn2", title: "2. सुखस्य मूलं धर्मः धर्मस्य मूलम् अर्थः", completed: false, subTopics: [] },
+                                { id: "c9sn3", title: "3. आत्मवत्सर्वभूतेषु यः पश्यति सः पण्डितः", completed: false, subTopics: [] },
+                                { id: "c9sn4", title: "4. न खलु वयस्तेजसो हेतुः", completed: false, subTopics: [] },
+                                { id: "c9sn5", title: "5. एषा सा कृतकबुद्धिः मानवबुद्धेः सहकरी", completed: false, subTopics: [] },
+                                { id: "c9sn6", title: "6. मनःपूतं समाचरेत्", completed: false, subTopics: [] },
+                                { id: "c9sn7", title: "7. उपायं चिन्तयेत् प्राज्ञस्तथापायं च चिन्तयेत्", completed: false, subTopics: [] },
+                                { id: "c9sn8", title: "8. अन्नाद् आनन्दं प्रति", completed: false, subTopics: [] },
+                                { id: "c9sn9", title: "9. कृतं प्रतिकृतं भूयादेष धर्मः सनातनः", completed: false, subTopics: [] },
+                                { id: "c9sn10", title: "10. णमो अरिहन्ताणम्", completed: false, subTopics: [] },
+                                { id: "c9sn11", title: "11. वर्णोच्चारण-शिक्षा", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    id: "c10-math",
+                    name: "Mathematics",
+                    icon: "fa-calculator",
+                    subSubjects: [
+                        {
+                            id: "c10-math-alg",
+                            name: "Number Systems & Algebra",
+                            chapters: [
+                                { id: "c10m1", title: "Ch 1: Real Numbers", completed: false, subTopics: ["Part 1: Fundamental Theorem of Arithmetic", "Part 2: Revisiting Irrational Numbers"] },
+                                { id: "c10m2", title: "Ch 2: Polynomials", completed: false, subTopics: [] },
+                                { id: "c10m3", title: "Ch 3: Pair of Linear Equations in Two Variables", completed: false, subTopics: [] },
+                                { id: "c10m4", title: "Ch 4: Quadratic Equations", completed: false, subTopics: [] },
+                                { id: "c10m5", title: "Ch 5: Arithmetic Progressions (AP)", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-math-geo",
+                            name: "Geometry, Coord. & Trigonometry",
+                            chapters: [
+                                { id: "c10m6", title: "Ch 6: Coordinate Geometry", completed: false, subTopics: [] },
+                                { id: "c10m7", title: "Ch 7: Triangles", completed: false, subTopics: [] },
+                                { id: "c10m8", title: "Ch 8: Circles", completed: false, subTopics: [] },
+                                { id: "c10m9", title: "Ch 9: Introduction to Trigonometry", completed: false, subTopics: [] },
+                                { id: "c10m10", title: "Ch 10: Some Applications of Trigonometry", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-math-mens",
+                            name: "Mensuration, Stats & Probability",
+                            chapters: [
+                                { id: "c10m11", title: "Ch 11: Areas Related to Circles", completed: false, subTopics: [] },
+                                { id: "c10m12", title: "Ch 12: Surface Areas and Volumes", completed: false, subTopics: [] },
+                                { id: "c10m13", title: "Ch 13: Statistics", completed: false, subTopics: [] },
+                                { id: "c10m14", title: "Ch 14: Probability", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c10-sci",
+                    name: "Science",
+                    icon: "fa-flask",
+                    subSubjects: [
+                        {
+                            id: "c10-sci-chem",
+                            name: "Chemistry (Ch 1–4)",
+                            chapters: [
+                                { id: "c10sc1", title: "Ch 1: Chemical Reactions and Equations", completed: false, subTopics: ["Part 1: Balancing & Types of Reactions", "Part 2: Oxidation, Reduction & Rancidity"] },
+                                { id: "c10sc2", title: "Ch 2: Acids, Bases and Salts", completed: false, subTopics: [] },
+                                { id: "c10sc3", title: "Ch 3: Metals and Non-metals", completed: false, subTopics: [] },
+                                { id: "c10sc4", title: "Ch 4: Carbon and its Compounds", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-sci-bio",
+                            name: "Biology (Ch 5–8 & 13)",
+                            chapters: [
+                                { id: "c10sc5", title: "Ch 5: Life Processes", completed: false, subTopics: ["Part 1: Nutrition & Respiration", "Part 2: Transportation & Excretion"] },
+                                { id: "c10sc6", title: "Ch 6: Control and Coordination", completed: false, subTopics: [] },
+                                { id: "c10sc7", title: "Ch 7: How do Organisms Reproduce?", completed: false, subTopics: [] },
+                                { id: "c10sc8", title: "Ch 8: Heredity", completed: false, subTopics: [] },
+                                { id: "c10sc13", title: "Ch 13: Our Environment", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-sci-phy",
+                            name: "Physics (Ch 9–12)",
+                            chapters: [
+                                { id: "c10sc9", title: "Ch 9: Light – Reflection and Refraction", completed: false, subTopics: ["Part 1: Spherical Mirrors & Ray Diagrams", "Part 2: Refraction, Lenses & Power"] },
+                                { id: "c10sc10", title: "Ch 10: The Human Eye and the Colourful World", completed: false, subTopics: [] },
+                                { id: "c10sc11", title: "Ch 11: Electricity", completed: false, subTopics: [] },
+                                { id: "c10sc12", title: "Ch 12: Magnetic Effects of Electric Current", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c10-sst",
+                    name: "Social Science (4 Books)",
+                    icon: "fa-earth-asia",
+                    subSubjects: [
+                        {
+                            id: "c10-sst-hist",
+                            name: "Part 1: History (India & Contemporary World-II)",
+                            chapters: [
+                                { id: "c10h1", title: "Ch 1: The Rise of Nationalism in Europe", completed: false, subTopics: [] },
+                                { id: "c10h2", title: "Ch 2: Nationalism in India", completed: false, subTopics: [] },
+                                { id: "c10h3", title: "Ch 3: The Making of a Global World", completed: false, subTopics: [] },
+                                { id: "c10h4", title: "Ch 4: The Age of Industrialisation", completed: false, subTopics: [] },
+                                { id: "c10h5", title: "Ch 5: Print Culture and the Modern World", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-sst-geo",
+                            name: "Part 2: Geography (Contemporary India-II)",
+                            chapters: [
+                                { id: "c10g1", title: "Ch 1: Resources and Development", completed: false, subTopics: [] },
+                                { id: "c10g2", title: "Ch 2: Forest and Wildlife Resources", completed: false, subTopics: [] },
+                                { id: "c10g3", title: "Ch 3: Water Resources", completed: false, subTopics: [] },
+                                { id: "c10g4", title: "Ch 4: Agriculture", completed: false, subTopics: [] },
+                                { id: "c10g5", title: "Ch 5: Minerals and Energy Resources", completed: false, subTopics: [] },
+                                { id: "c10g6", title: "Ch 6: Manufacturing Industries", completed: false, subTopics: [] },
+                                { id: "c10g7", title: "Ch 7: Lifelines of National Economy", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-sst-pol",
+                            name: "Part 3: Political Science (Democratic Politics-II)",
+                            chapters: [
+                                { id: "c10p1", title: "Ch 1: Power-sharing", completed: false, subTopics: [] },
+                                { id: "c10p2", title: "Ch 2: Federalism", completed: false, subTopics: [] },
+                                { id: "c10p3", title: "Ch 3: Gender, Religion and Caste", completed: false, subTopics: [] },
+                                { id: "c10p4", title: "Ch 4: Political Parties", completed: false, subTopics: [] },
+                                { id: "c10p5", title: "Ch 5: Outcomes of Democracy", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-sst-eco",
+                            name: "Part 4: Economics (Economic Development)",
+                            chapters: [
+                                { id: "c10ec1", title: "Ch 1: Development", completed: false, subTopics: [] },
+                                { id: "c10ec2", title: "Ch 2: Sectors of the Indian Economy", completed: false, subTopics: [] },
+                                { id: "c10ec3", title: "Ch 3: Money and Credit", completed: false, subTopics: [] },
+                                { id: "c10ec4", title: "Ch 4: Globalisation and the Indian Economy", completed: false, subTopics: [] },
+                                { id: "c10ec5", title: "Ch 5: Consumer Rights (Project)", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c10-eng",
+                    name: "English (First Flight & Footprints)",
+                    icon: "fa-book",
+                    subSubjects: [
+                        {
+                            id: "c10-eng-ff",
+                            name: "Book 1: First Flight (Prose & Poems)",
+                            chapters: [
+                                { id: "c10e1", title: "Ch 1: A Letter to God | Dust of Snow, Fire and Ice", completed: false, subTopics: [] },
+                                { id: "c10e2", title: "Ch 2: Nelson Mandela | A Tiger in the Zoo", completed: false, subTopics: [] },
+                                { id: "c10e3", title: "Ch 3: Two Stories about Flying | How to Tell Wild Animals, The Ball Poem", completed: false, subTopics: [] },
+                                { id: "c10e4", title: "Ch 4: From the Diary of Anne Frank | Amanda!", completed: false, subTopics: [] },
+                                { id: "c10e5", title: "Ch 5: Glimpses of India | The Trees", completed: false, subTopics: [] },
+                                { id: "c10e6", title: "Ch 6: Mijbil the Otter | Fog", completed: false, subTopics: [] },
+                                { id: "c10e7", title: "Ch 7: Madam Rides the Bus | The Tale of Custard the Dragon", completed: false, subTopics: [] },
+                                { id: "c10e8", title: "Ch 8: The Sermon at Benares | For Anne Gregory", completed: false, subTopics: [] },
+                                { id: "c10e9", title: "Ch 9: The Proposal (Play)", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-eng-fp",
+                            name: "Book 2: Footprints Without Feet",
+                            chapters: [
+                                { id: "c10fp1", title: "Ch 1: A Triumph of Surgery", completed: false, subTopics: [] },
+                                { id: "c10fp2", title: "Ch 2: The Thief's Story", completed: false, subTopics: [] },
+                                { id: "c10fp3", title: "Ch 3: The Midnight Visitor", completed: false, subTopics: [] },
+                                { id: "c10fp4", title: "Ch 4: A Question of Trust", completed: false, subTopics: [] },
+                                { id: "c10fp5", title: "Ch 5: Footprints Without Feet", completed: false, subTopics: [] },
+                                { id: "c10fp6", title: "Ch 6: The Making of a Scientist", completed: false, subTopics: [] },
+                                { id: "c10fp7", title: "Ch 7: The Necklace", completed: false, subTopics: [] },
+                                { id: "c10fp8", title: "Ch 8: Bholi", completed: false, subTopics: [] },
+                                { id: "c10fp9", title: "Ch 9: The Book That Saved the Earth", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c10-hin",
+                    name: "Hindi (Course A & B)",
+                    icon: "fa-language",
+                    subSubjects: [
+                        {
+                            id: "c10-hin-kshitij",
+                            name: "Course A: क्षितिज भाग-2 (काव्य व गद्य)",
+                            chapters: [
+                                { id: "c10hk1", title: "1. पद (सूरदास)", completed: false, subTopics: [] },
+                                { id: "c10hk2", title: "2. राम-लक्ष्मण-परशुराम संवाद (तुलसीदास)", completed: false, subTopics: [] },
+                                { id: "c10hk3", title: "3. आत्मकथ्य (जयशंकर प्रसाद)", completed: false, subTopics: [] },
+                                { id: "c10hk4", title: "4. उत्साह और अट नहीं रही है (निराला)", completed: false, subTopics: [] },
+                                { id: "c10hk5", title: "5. यह दंतुरहित मुस्कान और फसल (नागार्जुन)", completed: false, subTopics: [] },
+                                { id: "c10hk6", title: "6. संगतकार (मंगलेश डबराल)", completed: false, subTopics: [] },
+                                { id: "c10hk7", title: "7. नेताजी का चश्मा (स्वयं प्रकाश)", completed: false, subTopics: [] },
+                                { id: "c10hk8", title: "8. बालगोबिन भगत (रामवृक्ष बेनीपुरी)", completed: false, subTopics: [] },
+                                { id: "c10hk9", title: "9. लखनवी अंदाज़ (यशपाल)", completed: false, subTopics: [] },
+                                { id: "c10hk10", title: "10. एक कहानी यह भी (मन्नू भंडारी)", completed: false, subTopics: [] },
+                                { id: "c10hk11", title: "11. नौबतखाने में इबादत (यतीन्द्र मिश्र)", completed: false, subTopics: [] },
+                                { id: "c10hk12", title: "12. संस्कृति (भदंत आनंद कौसल्यायन)", completed: false, subTopics: [] }
+                            ]
+                        },
+                        {
+                            id: "c10-hin-kritika",
+                            name: "Course A: कृतिका भाग-2",
+                            chapters: [
+                                { id: "c10hkr1", title: "1. माता का अँचल", completed: false, subTopics: [] },
+                                { id: "c10hkr2", title: "2. साना-साना हाथ जोड़ि", completed: false, subTopics: [] },
+                                { id: "c10hkr3", title: "3. मैं क्यों लिखता हूँ?", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "c10-san",
+                    name: "Sanskrit (शेमुषी भाग-2)",
+                    icon: "fa-om",
+                    subSubjects: [
+                        {
+                            id: "c10-san-main",
+                            name: "शेमुषी भाग-2 (पाठ 1–9)",
+                            chapters: [
+                                { id: "c10sn1", title: "1. शुचिपर्यावरणम्", completed: false, subTopics: [] },
+                                { id: "c10sn2", title: "2. बुद्धिर्बलवती सदा", completed: false, subTopics: [] },
+                                { id: "c10sn3", title: "3. शिशुलालनम्", completed: false, subTopics: [] },
+                                { id: "c10sn4", title: "4. जननी तुल्यवत्सला", completed: false, subTopics: [] },
+                                { id: "c10sn5", title: "5. सुभाषितानि", completed: false, subTopics: [] },
+                                { id: "c10sn6", title: "6. सौहार्दं प्रकृतेः शोभा", completed: false, subTopics: [] },
+                                { id: "c10sn7", title: "7. विचित्रः साक्षी", completed: false, subTopics: [] },
+                                { id: "c10sn8", title: "8. सूक्तयः", completed: false, subTopics: [] },
+                                { id: "c10sn9", title: "9. अन्योक्तयः", completed: false, subTopics: [] }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 3. DATA NORMALIZATION & STATE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEYS = {
+            SYLLABUS: 'studyflow_syllabus_v2',
+            ROUTINE: 'studyflow_routine_v2',
+            NOTES: 'studyflow_notes_v2',
+            PREFS: 'studyflow_prefs_v2',
+            OPTIONS: 'studyflow_dropdown_options_v2'
+        };
+
+        function normalizeSubTopic(st) {
+            if (typeof st === 'string') {
+                return {
+                    id: 'st-' + Math.random().toString(36).substr(2, 9),
+                    title: st,
+                    completed: false,
+                    note: '',
+                    links: [],
+                    stage: 'Study',
+                    qaStatus: 'Not Complete'
+                };
+            }
+            return {
+                id: st.id || ('st-' + Math.random().toString(36).substr(2, 9)),
+                title: st.title || '',
+                completed: !!st.completed,
+                note: st.note || '',
+                links: Array.isArray(st.links) ? st.links : [],
+                stage: st.stage || 'Study',
+                qaStatus: st.qaStatus || 'Not Complete'
+            };
+        }
+
+        function normalizeSyllabusData(rawSyl) {
+            ['9', '10'].forEach(cls => {
+                (rawSyl[cls] || []).forEach(sub => {
+                    (sub.subSubjects || []).forEach(ss => {
+                        (ss.chapters || []).forEach(ch => {
+                            ch.subTopics = (ch.subTopics || []).map(normalizeSubTopic);
+                        });
+                    });
+                });
+            });
+            return rawSyl;
+        }
+
+        const initialSyllabus = normalizeSyllabusData(
+            JSON.parse(localStorage.getItem(STORAGE_KEYS.SYLLABUS)) || JSON.parse(JSON.stringify(DEFAULT_SYLLABUS))
+        );
+
+        const initialRoutine = (JSON.parse(localStorage.getItem(STORAGE_KEYS.ROUTINE)) || [
+            {
+                id: 'rt-1',
+                date: getTodayStr(),
+                classNum: '10',
+                subjectName: 'Science',
+                subSubjectName: 'Physics (Ch 9–12)',
+                chapterTitle: 'Ch 9: Light – Reflection and Refraction',
+                subTopic: 'Part 1: Spherical Mirrors & Ray Diagrams',
+                timeSlot: 'Morning',
+                completed: false
+            },
+            {
+                id: 'rt-2',
+                date: getTomorrowStr(),
+                classNum: '10',
+                subjectName: 'Mathematics',
+                subSubjectName: 'Number Systems & Algebra',
+                chapterTitle: 'Ch 1: Real Numbers',
+                subTopic: 'Part 1: Fundamental Theorem of Arithmetic',
+                timeSlot: 'Evening',
+                completed: false
+            }
+        ]).map(r => ({ ...r, date: r.date || getTodayStr() }));
+
+        let state = {
+            syllabus: initialSyllabus,
+            routine: initialRoutine,
+            notes: JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES)) || [
+                {
+                    id: 'note-1',
+                    title: 'Mirror & Lens Formulas (Must Revise)',
+                    content: 'Mirror Formula: 1/f = 1/v + 1/u\nLens Formula: 1/f = 1/v - 1/u\nPower of Lens: P = 1/f (in meters)',
+                    color: 'amber',
+                    pinned: true,
+                    isChecklist: false,
+                    checkedLines: [],
+                    tag: 'Class 10 Physics',
+                    updatedAt: 'Today'
+                }
+            ],
+            prefs: JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS)) || {
+                darkMode: false,
+                activeClass: '10',
+                selectedSubjectId: 'c10-math'
+            },
+            dropdownOptions: JSON.parse(localStorage.getItem(STORAGE_KEYS.OPTIONS)) || {
+                stages: ['Study', 'Arrange Notes', 'Complete Notes'],
+                qaStatuses: ['Complete', 'Not Complete']
+            }
+        };
+
+        let activeTab = 'dashboard';
+        let upcomingFilterMode = 'all';
+        let newNoteColor = 'default';
+        let newNotePinned = false;
+        let modalActionCallback = null;
+        let expandedSubTopics = {}; // Track open notes drawer per sub-topic ID
+
+        const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbzoQprW9wWjpayqVGNBk3d_5bfB4HT9TkVkvdkTxWELgiBG5QzYakUYHwJjpmSYpiAHOQ/exec";
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEYS.SYLLABUS, JSON.stringify(state.syllabus));
+            localStorage.setItem(STORAGE_KEYS.ROUTINE, JSON.stringify(state.routine));
+            localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+            localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(state.prefs));
+            localStorage.setItem(STORAGE_KEYS.OPTIONS, JSON.stringify(state.dropdownOptions));
+            updateStatsAndBadges();
+
+            if (GOOGLE_API_URL && GOOGLE_API_URL.startsWith("https://")) {
+                fetch(GOOGLE_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        syllabus: state.syllabus,
+                        routine: state.routine,
+                        notes: state.notes,
+                        prefs: state.prefs,
+                        dropdownOptions: state.dropdownOptions
+                    })
+                }).catch(err => console.error("Cloud sync failed:", err));
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // =========================================================================
+        // 4. CIRCULAR PROGRESS SVG HELPER (FEATURE 3)
+        // =========================================================================
+        function renderCircularRing(percent, size = 34, stroke = 3.5, colorClass = 'text-emerald-500') {
+            const radius = (size - stroke) / 2;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (percent / 100) * circumference;
+            return `
+                <div class="relative inline-flex items-center justify-center flex-shrink-0" style="width:${size}px;height:${size}px;">
+                    <svg width="${size}" height="${size}" class="overflow-visible">
+                        <circle cx="${size/2}" cy="${size/2}" r="${radius}" stroke="currentColor" stroke-width="${stroke}" fill="transparent" class="text-slate-200 dark:text-slate-700"></circle>
+                        <circle cx="${size/2}" cy="${size/2}" r="${radius}" stroke="currentColor" stroke-width="${stroke}" fill="transparent"
+                            stroke-dasharray="${circumference}"
+                            stroke-dashoffset="${offset}"
+                            stroke-linecap="round"
+                            class="ring-progress ${colorClass}"></circle>
+                    </svg>
+                    <span class="absolute text-[9px] font-extrabold tracking-tighter">${percent}%</span>
+                </div>
+            `;
+        }
+
+        function getChapterProgress(ch) {
+            if (ch.subTopics && ch.subTopics.length > 0) {
+                const done = ch.subTopics.filter(st => st.completed).length;
+                return Math.round((done / ch.subTopics.length) * 100);
+            }
+            return ch.completed ? 100 : 0;
+        }
+
+        function getSubjectProgress(sub) {
+            let total = 0;
+            let sumPct = 0;
+            (sub.subSubjects || []).forEach(ss => {
+                (ss.chapters || []).forEach(ch => {
+                    total++;
+                    sumPct += getChapterProgress(ch);
+                });
+            });
+            return total === 0 ? 0 : Math.round(sumPct / total);
+        }
+
+        // =========================================================================
+        // 5. INITIALIZATION & NAVIGATION
+        // =========================================================================
+        function initAppUI() {
+    if (state.prefs.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
+    }
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('current-date-display').textContent = new Date().toLocaleDateString('en-IN', options);
+    document.getElementById('quick-task-date').value = getTodayStr();
+
+    setGlobalClass(state.prefs.activeClass, false);
+    renderDashboard();
+    renderUpcoming();
+    renderSyllabus();
+    renderNotes();
+    updateStatsAndBadges();
+}
+
+window.onload = async function () {
+    initAppUI(); // Pehle turant UI dikhayein taaki loading fast lage
+    if (GOOGLE_API_URL && GOOGLE_API_URL.startsWith("https://")) {
+        try {
+            showToast("Syncing from Google Sheet...");
+            const res = await fetch(GOOGLE_API_URL);
+            const cloudData = await res.json();
+            if (cloudData) {
+                if (cloudData.syllabus) state.syllabus = normalizeSyllabusData(cloudData.syllabus);
+                if (cloudData.routine) state.routine = cloudData.routine;
+                if (cloudData.notes) state.notes = cloudData.notes;
+                if (cloudData.prefs) state.prefs = cloudData.prefs;
+                if (cloudData.options) state.dropdownOptions = cloudData.options;
+                initAppUI();
+                showToast("Synced across all devices!");
+            } else {
+                saveState(); // Pehli baar default NCERT data Sheet mein upload karega
+            }
+        } catch (err) {
+            showToast("Offline mode (Using local data)");
+        }
+    }
+};
+
+        function toggleTheme() {
+            state.prefs.darkMode = !state.prefs.darkMode;
+            document.documentElement.classList.toggle('dark', state.prefs.darkMode);
+            document.getElementById('theme-icon').className = state.prefs.darkMode 
+                ? 'fa-solid fa-sun text-amber-400' 
+                : 'fa-solid fa-moon';
+            saveState();
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            ['dashboard', 'upcoming', 'syllabus', 'notes'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = 'nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all whitespace-nowrap';
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.className = 'nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shadow-sm whitespace-nowrap';
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'upcoming') renderUpcoming();
+            if (tabName === 'syllabus') renderSyllabus();
+            if (tabName === 'notes') renderNotes();
+        }
+
+        function setGlobalClass(cls, notify = true) {
+            state.prefs.activeClass = cls;
+            const btn9 = document.getElementById('global-cls-9');
+            const btn10 = document.getElementById('global-cls-10');
+            if (btn9 && btn10) {
+                btn9.className = cls === '9' 
+                    ? 'py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-800 shadow text-indigo-600 dark:text-indigo-400'
+                    : 'py-1.5 text-xs font-bold rounded-lg transition text-slate-600 dark:text-slate-400';
+                btn10.className = cls === '10' 
+                    ? 'py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-800 shadow text-indigo-600 dark:text-indigo-400'
+                    : 'py-1.5 text-xs font-bold rounded-lg transition text-slate-600 dark:text-slate-400';
+            }
+
+            const subjects = state.syllabus[cls];
+            if (subjects && subjects.length > 0 && !subjects.some(s => s.id === state.prefs.selectedSubjectId)) {
+                state.prefs.selectedSubjectId = subjects[0].id;
+            }
+            saveState();
+            renderSyllabus();
+            if (notify) showToast(`Switched focus to Class ${cls}`);
+        }
+
+        function updateStatsAndBadges() {
+            const todayStr = getTodayStr();
+            const todayItems = state.routine.filter(r => (r.date || todayStr) === todayStr);
+            const upcomingItems = state.routine.filter(r => (r.date || todayStr) > todayStr);
+
+            const totalToday = todayItems.length;
+            const doneToday = todayItems.filter(r => r.completed).length;
+            const pctToday = totalToday === 0 ? 0 : Math.round((doneToday / totalToday) * 100);
+
+            document.getElementById('badge-today-count').textContent = totalToday - doneToday;
+            document.getElementById('badge-upcoming-count').textContent = upcomingItems.length;
+            document.getElementById('stat-total-today').textContent = totalToday;
+            document.getElementById('stat-done-today').textContent = doneToday;
+            document.getElementById('stat-percent-today').textContent = `${pctToday}% Daily Goal`;
+            document.getElementById('stat-upcoming-tasks').textContent = upcomingItems.length;
+
+            // Syllabus overall stats for active class
+            let totalChapters = 0;
+            let doneChapters = 0;
+            (state.syllabus[state.prefs.activeClass] || []).forEach(sub => {
+                sub.subSubjects.forEach(ss => {
+                    ss.chapters.forEach(ch => {
+                        totalChapters++;
+                        if (ch.completed || getChapterProgress(ch) === 100) doneChapters++;
+                    });
+                });
+            });
+            const sylPct = totalChapters === 0 ? 0 : Math.round((doneChapters / totalChapters) * 100);
+            document.getElementById('stat-syllabus-progress').textContent = `${sylPct}%`;
+            document.getElementById('stat-syllabus-fraction').textContent = `Class ${state.prefs.activeClass}: ${doneChapters}/${totalChapters} Ch`;
+
+            document.getElementById('badge-notes-count').textContent = state.notes.length;
+        }
+
+        // =========================================================================
+        // 6. DASHBOARD PAGE & UPCOMING SYLLABUS PAGE LOGIC (FEATURES 1 & 4)
+        // =========================================================================
+        function renderRoutineRowHtml(item, showDateBadge = false) {
+            const slotColors = {
+                'Morning': 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                'Afternoon': 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
+                'Evening': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300',
+                'Night': 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300'
+            };
+
+            return `
+                <div class="p-4 flex items-start gap-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition group ${item.completed ? 'opacity-60' : ''}">
+                    <button onclick="toggleRoutineItem('${item.id}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 transition ${item.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+                        ${item.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            ${showDateBadge ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300"><i class="fa-regular fa-calendar mr-1"></i>${formatHumanDate(item.date)}</span>` : ''}
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Class ${item.classNum}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">${escapeHtml(item.subjectName)}</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${slotColors[item.timeSlot] || 'bg-slate-100'}">${item.timeSlot}</span>
+                        </div>
+                        <h4 class="font-bold text-sm sm:text-base ${item.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(item.chapterTitle)}</h4>
+                        ${item.subTopic ? `<p class="text-xs font-medium text-violet-600 dark:text-violet-400 mt-0.5"><i class="fa-solid fa-code-branch mr-1"></i>${escapeHtml(item.subTopic)}</p>` : ''}
+                        ${item.subSubjectName ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.subSubjectName)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        ${item.date > getTodayStr() ? `
+                            <button onclick="moveRoutineToToday('${item.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition" title="Move to Today">
+                                Move to Today
+                            </button>
+                        ` : ''}
+                        <button onclick="deleteRoutineItem('${item.id}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg opacity-100 sm:opacity-0 group-hover:opacity-100 transition" title="Delete">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            const todayStr = getTodayStr();
+            const todayItems = state.routine.filter(r => (r.date || todayStr) === todayStr);
+            const listEl = document.getElementById('today-routine-list');
+
+            if (todayItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <h4 class="font-bold text-base">Aaj ke liye koi chapter add nahi hai</h4>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">"Schedule Chapter / Topic" button par click karke aaj, kal ya kisi bhi date ke liye syllabus add karein.</p>
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = todayItems.map(item => renderRoutineRowHtml(item, false)).join('');
+            }
+
+            // Render Front Pinned Notes
+            const pinnedContainer = document.getElementById('dashboard-pinned-notes');
+            const pinnedNotes = state.notes.filter(n => n.pinned);
+            if (pinnedNotes.length === 0) {
+                pinnedContainer.innerHTML = `
+                    <div class="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                        <p class="text-xs text-slate-500">Koi pinned note nahi hai.</p>
+                        <button onclick="switchTab('notes')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Notes page par jakar note pin karein →</button>
+                    </div>
+                `;
+            } else {
+                pinnedContainer.innerHTML = pinnedNotes.map(note => renderSingleNoteCard(note, true)).join('');
+            }
+            updateStatsAndBadges();
+        }
+
+        function setUpcomingFilter(mode) {
+            upcomingFilterMode = mode;
+            document.getElementById('up-filter-all').className = mode === 'all'
+                ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+                : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+            document.getElementById('up-filter-tomorrow').className = mode === 'tomorrow'
+                ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+                : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+            renderUpcoming();
+        }
+
+        function clearUpcomingDateFilter() {
+            document.getElementById('upcoming-date-filter').value = '';
+            setUpcomingFilter('all');
+        }
+
+        function renderUpcoming() {
+            const todayStr = getTodayStr();
+            const tomorrowStr = getTomorrowStr();
+            const customDateVal = document.getElementById('upcoming-date-filter')?.value;
+
+            let upcomingItems = state.routine.filter(r => (r.date || todayStr) > todayStr);
+
+            if (upcomingFilterMode === 'tomorrow') {
+                upcomingItems = upcomingItems.filter(r => r.date === tomorrowStr);
+            } else if (upcomingFilterMode === 'custom' && customDateVal) {
+                upcomingItems = upcomingItems.filter(r => r.date === customDateVal);
+            }
+
+            // Sort chronologically by date
+            upcomingItems.sort((a, b) => a.date.localeCompare(b.date));
+
+            const container = document.getElementById('upcoming-syllabus-container');
+            if (upcomingItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center mx-auto text-2xl">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Koi Upcoming Syllabus Scheduled Nahi Hai</h3>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto">Aap kal (Tomorrow) ya aane wali kisi bhi date ke liye chapters schedule kar sakte hain taaki aapka study plan pehle se ready rahe.</p>
+                        <button onclick="openAddRoutineModal(null, null, null, null, '', getTomorrowStr())" class="px-5 py-2.5 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 transition">
+                            + Schedule for Tomorrow
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by Date
+            const grouped = {};
+            upcomingItems.forEach(item => {
+                if (!grouped[item.date]) grouped[item.date] = [];
+                grouped[item.date].push(item);
+            });
+
+            container.innerHTML = Object.keys(grouped).map(dateKey => {
+                const items = grouped[dateKey];
+                const isTomorrow = dateKey === tomorrowStr;
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isTomorrow ? 'border-violet-300 dark:border-violet-800' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${isTomorrow ? 'bg-violet-600 text-white' : 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300'}">
+                                    ${formatHumanDate(dateKey)}
+                                </span>
+                                <span class="text-xs text-slate-400 font-medium">${dateKey}</span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">${items.length} Topic(s)</span>
+                        </div>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                            ${items.map(it => renderRoutineRowHtml(it, false)).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function moveRoutineToToday(id) {
+            const item = state.routine.find(r => r.id === id);
+            if (item) {
+                item.date = getTodayStr();
+                saveState();
+                renderUpcoming();
+                renderDashboard();
+                showToast('Moved to Today\'s Study Routine!');
+            }
+        }
+
+        function addQuickRoutineTask() {
+            const input = document.getElementById('quick-task-input');
+            const slot = document.getElementById('quick-task-time').value;
+            const dateVal = document.getElementById('quick-task-date').value || getTodayStr();
+            const title = input.value.trim();
+            if (!title) return;
+
+            state.routine.unshift({
+                id: 'rt-' + Date.now(),
+                date: dateVal,
+                classNum: state.prefs.activeClass,
+                subjectName: 'Quick Study Task',
+                subSubjectName: '',
+                chapterTitle: title,
+                subTopic: '',
+                timeSlot: slot,
+                completed: false
+            });
+            input.value = '';
+            saveState();
+            renderDashboard();
+            renderUpcoming();
+            showToast(`Task scheduled for ${formatHumanDate(dateVal)}!`);
+        }
+
+        function toggleRoutineItem(id) {
+            const item = state.routine.find(r => r.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveState();
+                renderDashboard();
+                renderUpcoming();
+            }
+        }
+
+        function deleteRoutineItem(id) {
+            state.routine = state.routine.filter(r => r.id !== id);
+            saveState();
+            renderDashboard();
+            renderUpcoming();
+            showToast('Removed from schedule');
+        }
+
+        function clearCompletedRoutine(targetDate) {
+            state.routine = state.routine.filter(r => !((r.date || getTodayStr()) === targetDate && r.completed));
+            saveState();
+            renderDashboard();
+            showToast('Cleared completed tasks');
+        }
+
+        // Schedule Modal Date Presets
+        function setRoutineModalDatePreset(preset) {
+            const dateInput = document.getElementById('routine-sel-date');
+            if (preset === 'today') dateInput.value = getTodayStr();
+            if (preset === 'tomorrow') dateInput.value = getTomorrowStr();
+            syncRoutineDatePresetButtons();
+        }
+
+        function syncRoutineDatePresetButtons() {
+            const val = document.getElementById('routine-sel-date').value;
+            const todayStr = getTodayStr();
+            const tomorrowStr = getTomorrowStr();
+
+            const btnToday = document.getElementById('btn-date-today');
+            const btnTomorrow = document.getElementById('btn-date-tomorrow');
+
+            btnToday.className = val === todayStr
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+
+            btnTomorrow.className = val === tomorrowStr
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+        }
+
+        function openAddRoutineModal(preClass = null, preSubId = null, preSubSubId = null, preChapId = null, preTopic = '', preDate = null) {
+            const clsSel = document.getElementById('routine-sel-class');
+            clsSel.value = preClass || state.prefs.activeClass;
+            document.getElementById('routine-sel-date').value = preDate || getTodayStr();
+            syncRoutineDatePresetButtons();
+            populateRoutineSubjects(preSubId, preSubSubId, preChapId, preTopic);
+            document.getElementById('modal-add-routine').classList.remove('hidden');
+        }
+
+        function populateRoutineSubjects(preSubId = null, preSubSubId = null, preChapId = null, preTopic = '') {
+            const cls = document.getElementById('routine-sel-class').value;
+            const subSel = document.getElementById('routine-sel-subject');
+            const subjects = state.syllabus[cls] || [];
+            subSel.innerHTML = subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+            if (preSubId) subSel.value = preSubId;
+            populateRoutineSubSubjects(preSubSubId, preChapId, preTopic);
+        }
+
+        function populateRoutineSubSubjects(preSubSubId = null, preChapId = null, preTopic = '') {
+            const cls = document.getElementById('routine-sel-class').value;
+            const subId = document.getElementById('routine-sel-subject').value;
+            const subObj = (state.syllabus[cls] || []).find(s => s.id === subId);
+            const ssSel = document.getElementById('routine-sel-subsubject');
+            ssSel.innerHTML = (subObj?.subSubjects || []).map(ss => `<option value="${ss.id}">${escapeHtml(ss.name)}</option>`).join('');
+            if (preSubSubId) ssSel.value = preSubSubId;
+            populateRoutineChapters(preChapId, preTopic);
+        }
+
+        function populateRoutineChapters(preChapId = null, preTopic = '') {
+            const cls = document.getElementById('routine-sel-class').value;
+            const subId = document.getElementById('routine-sel-subject').value;
+            const ssId = document.getElementById('routine-sel-subsubject').value;
+            const subObj = (state.syllabus[cls] || []).find(s => s.id === subId);
+            const ssObj = (subObj?.subSubjects || []).find(ss => ss.id === ssId);
+            const chSel = document.getElementById('routine-sel-chapter');
+            chSel.innerHTML = (ssObj?.chapters || []).map(ch => `<option value="${ch.id}">${escapeHtml(ch.title)}</option>`).join('');
+            if (preChapId) chSel.value = preChapId;
+            populateRoutineTopics(preTopic);
+        }
+
+        function populateRoutineTopics(preTopic = '') {
+            const cls = document.getElementById('routine-sel-class').value;
+            const subId = document.getElementById('routine-sel-subject').value;
+            const ssId = document.getElementById('routine-sel-subsubject').value;
+            const chId = document.getElementById('routine-sel-chapter').value;
+            const subObj = (state.syllabus[cls] || []).find(s => s.id === subId);
+            const ssObj = (subObj?.subSubjects || []).find(ss => ss.id === ssId);
+            const chObj = (ssObj?.chapters || []).find(ch => ch.id === chId);
+            const topSel = document.getElementById('routine-sel-topic');
+            
+            let opts = `<option value="">-- Poora Chapter Padhna Hai --</option>`;
+            (chObj?.subTopics || []).forEach(t => {
+                opts += `<option value="${escapeHtml(t.title)}">${escapeHtml(t.title)}</option>`;
+            });
+            topSel.innerHTML = opts;
+            if (preTopic) topSel.value = preTopic;
+        }
+
+        function confirmAddRoutineFromSyllabus() {
+            const cls = document.getElementById('routine-sel-class').value;
+            const dateVal = document.getElementById('routine-sel-date').value || getTodayStr();
+            const slot = document.getElementById('routine-sel-slot').value;
+            const subId = document.getElementById('routine-sel-subject').value;
+            const ssId = document.getElementById('routine-sel-subsubject').value;
+            const chId = document.getElementById('routine-sel-chapter').value;
+            const subTopic = document.getElementById('routine-sel-topic').value;
+
+            const subObj = (state.syllabus[cls] || []).find(s => s.id === subId);
+            const ssObj = (subObj?.subSubjects || []).find(ss => ss.id === ssId);
+            const chObj = (ssObj?.chapters || []).find(ch => ch.id === chId);
+
+            if (!chObj) {
+                showToast('Please select a valid chapter');
+                return;
+            }
+
+            state.routine.unshift({
+                id: 'rt-' + Date.now(),
+                date: dateVal,
+                classNum: cls,
+                subjectName: subObj.name,
+                subSubjectName: ssObj.name,
+                chapterTitle: chObj.title,
+                subTopic: subTopic,
+                timeSlot: slot,
+                completed: false
+            });
+
+            saveState();
+            closeModal('modal-add-routine');
+            renderDashboard();
+            renderUpcoming();
+            showToast(`Scheduled for ${formatHumanDate(dateVal)}!`);
+        }
+
+        // =========================================================================
+        // 7. SYLLABUS MANAGER LOGIC (FEATURES 2 & 3: RINGS, SUB-CHAPTER NOTES, LINKS, DROPDOWNS)
+        // =========================================================================
+        function selectSyllabusClass(cls) {
+            setGlobalClass(cls, false);
+            renderSyllabus();
+        }
+
+        function selectSyllabusSubject(subId) {
+            state.prefs.selectedSubjectId = subId;
+            saveState();
+            renderSyllabus();
+        }
+
+        function renderSyllabus() {
+            const cls = state.prefs.activeClass;
+            document.getElementById('syl-tab-9').className = cls === '9' 
+                ? 'px-5 py-2 rounded-lg text-sm font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                : 'px-5 py-2 rounded-lg text-sm font-bold transition text-slate-600 dark:text-slate-400';
+            document.getElementById('syl-tab-10').className = cls === '10' 
+                ? 'px-5 py-2 rounded-lg text-sm font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                : 'px-5 py-2 rounded-lg text-sm font-bold transition text-slate-600 dark:text-slate-400';
+
+            const subjects = state.syllabus[cls] || [];
+            if (subjects.length > 0 && !subjects.some(s => s.id === state.prefs.selectedSubjectId)) {
+                state.prefs.selectedSubjectId = subjects[0].id;
+            }
+
+            // Subject Pills with Circular Progress Rings
+            const pillsContainer = document.getElementById('subject-pills-container');
+            pillsContainer.innerHTML = subjects.map(sub => {
+                const isSelected = sub.id === state.prefs.selectedSubjectId;
+                const subPct = getSubjectProgress(sub);
+                return `
+                    <button onclick="selectSyllabusSubject('${sub.id}')" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${isSelected ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                        ${renderCircularRing(subPct, 30, 3, isSelected ? 'text-amber-300' : 'text-emerald-500')}
+                        <span>${escapeHtml(sub.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const contentArea = document.getElementById('syllabus-content-area');
+            const activeSubject = subjects.find(s => s.id === state.prefs.selectedSubjectId);
+            const searchQuery = (document.getElementById('syllabus-search')?.value || '').toLowerCase().trim();
+
+            if (!activeSubject) {
+                contentArea.innerHTML = `<div class="p-8 text-center text-slate-500">Is class mein koi subject nahi hai. "New Subject" par click karein.</div>`;
+                return;
+            }
+
+            const activeSubPct = getSubjectProgress(activeSubject);
+
+            // Subject Header Card with Large Circular Progress Ring & Progress Bar
+            let html = `
+                <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        ${renderCircularRing(activeSubPct, 52, 4.5, 'text-indigo-600 dark:text-indigo-400')}
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-extrabold text-lg sm:text-xl">${escapeHtml(activeSubject.name)}</h3>
+                                <button onclick="renameSubject('${activeSubject.id}')" class="text-slate-400 hover:text-indigo-600 p-1" title="Rename Subject"><i class="fa-solid fa-pen text-xs"></i></button>
+                            </div>
+                            <div class="flex items-center gap-3 mt-1">
+                                <p class="text-xs text-slate-500">Class ${cls} • ${activeSubject.subSubjects.length} Parts</p>
+                                <div class="w-28 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-indigo-600 transition-all duration-300" style="width:${activeSubPct}%"></div>
+                                </div>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${activeSubPct}% Done</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openAddSubSubjectModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Add Sub-Subject / Part
+                        </button>
+                        <button onclick="deleteSubject('${activeSubject.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Delete Subject">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Render each Sub-Subject
+            activeSubject.subSubjects.forEach(ss => {
+                const filteredChapters = ss.chapters.filter(ch => {
+                    if (!searchQuery) return true;
+                    const inTitle = ch.title.toLowerCase().includes(searchQuery);
+                    const inSubTopics = (ch.subTopics || []).some(st => st.title.toLowerCase().includes(searchQuery));
+                    const inSsName = ss.name.toLowerCase().includes(searchQuery);
+                    return inTitle || inSubTopics || inSsName;
+                });
+
+                if (searchQuery && filteredChapters.length === 0) return;
+
+                const ssDone = ss.chapters.filter(c => c.completed || getChapterProgress(c) === 100).length;
+
+                html += `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <!-- Sub-Subject Header -->
+                        <div class="p-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">${ssDone}/${ss.chapters.length}</span>
+                                <h4 class="font-bold text-base">${escapeHtml(ss.name)}</h4>
+                                <button onclick="renameSubSubject('${activeSubject.id}', '${ss.id}')" class="text-slate-400 hover:text-indigo-600 p-1" title="Rename Part/Sub-Subject">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="addNewChapter('${activeSubject.id}', '${ss.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-plus"></i> Add New Chapter
+                                </button>
+                                <button onclick="deleteSubSubject('${activeSubject.id}', '${ss.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Delete this Sub-Subject">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chapters List -->
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                            ${filteredChapters.length === 0 ? `<div class="p-6 text-center text-xs text-slate-400">Is section mein abhi koi chapter nahi hai. "+ Add New Chapter" par click karein.</div>` : ''}
+                            ${filteredChapters.map(ch => {
+                                const chPct = getChapterProgress(ch);
+                                return `
+                                <div class="p-4 hover:bg-slate-50/40 dark:hover:bg-slate-800/20 transition">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <!-- Chapter Checkbox, Circular Progress Ring & Title -->
+                                        <div class="flex items-center gap-3 flex-1">
+                                            <button onclick="toggleChapterComplete('${activeSubject.id}', '${ss.id}', '${ch.id}')" class="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition ${ch.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+                                                ${ch.completed ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                            </button>
+                                            ${renderCircularRing(chPct, 34, 3.2, chPct === 100 ? 'text-emerald-500' : 'text-indigo-500')}
+                                            <div class="flex-1 min-w-0">
+                                                <span class="font-semibold text-sm sm:text-base block ${ch.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(ch.title)}</span>
+                                                <div class="flex items-center gap-2 mt-1">
+                                                    <div class="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                                        <div class="h-full ${chPct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-300" style="width:${chPct}%"></div>
+                                                    </div>
+                                                    <span class="text-[10px] font-bold text-slate-400">${chPct}%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Chapter Action Buttons -->
+                                        <div class="flex flex-wrap items-center gap-1.5 pl-8 sm:pl-0">
+                                            <button onclick="openAddRoutineModal('${cls}', '${activeSubject.id}', '${ss.id}', '${ch.id}', '', getTodayStr())" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-xs font-semibold transition flex items-center gap-1" title="Schedule Chapter (Today / Tomorrow / Date)">
+                                                <i class="fa-solid fa-calendar-plus"></i> Schedule
+                                            </button>
+                                            <button onclick="addSubTopicToChapter('${activeSubject.id}', '${ss.id}', '${ch.id}')" class="px-2.5 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950 text-violet-600 dark:text-violet-400 hover:bg-violet-100 text-xs font-semibold transition flex items-center gap-1" title="Add Sub-Chapter">
+                                                <i class="fa-solid fa-code-branch"></i> + Sub-Chapter
+                                            </button>
+                                            <button onclick="renameChapter('${activeSubject.id}', '${ss.id}', '${ch.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition" title="Rename Chapter">
+                                                <i class="fa-solid fa-pen text-xs"></i>
+                                            </button>
+                                            <button onclick="deleteChapter('${activeSubject.id}', '${ss.id}', '${ch.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Delete Chapter">
+                                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sub-Chapters List with Checkbox, Stage Dropdown, Q&A Dropdown, Notes & Hyperlinks -->
+                                    ${(ch.subTopics && ch.subTopics.length > 0) ? `
+                                        <div class="mt-3.5 ml-4 sm:ml-8 pl-3 border-l-2 border-violet-300 dark:border-violet-800 space-y-2.5">
+                                            ${ch.subTopics.map((st, tIdx) => {
+                                                const isNoteOpen = !!expandedSubTopics[st.id] || (st.note && st.note.trim() !== '') || (st.links && st.links.length > 0);
+                                                return `
+                                                <div class="bg-slate-50/90 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                                                    <!-- Top Row: Checkbox + Title + Stage Dropdown + Q&A Dropdown + Action Buttons -->
+                                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                                        <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                                                            <button onclick="toggleSubTopicComplete('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx})" class="w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${st.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400 dark:border-slate-500 hover:border-indigo-500'}">
+                                                                ${st.completed ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
+                                                            </button>
+                                                            <span class="text-xs sm:text-sm font-semibold ${st.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(st.title)}</span>
+                                                        </div>
+
+                                                        <!-- Dropdowns & Controls -->
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <!-- Stage Dropdown + Add Option -->
+                                                            <div class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                                                                <span class="px-2 py-1 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Stage</span>
+                                                                <select onchange="updateSubTopicField('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx}, 'stage', this.value)" class="px-2 py-1 text-xs font-semibold bg-transparent focus:outline-none text-indigo-600 dark:text-indigo-400">
+                                                                    ${state.dropdownOptions.stages.map(opt => `<option value="${escapeHtml(opt)}" ${st.stage === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                                                                </select>
+                                                                <button onclick="addDropdownOption('stages', '${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx})" class="px-1.5 py-1 text-slate-400 hover:text-indigo-600 border-l border-slate-200 dark:border-slate-700" title="Add new Stage option">
+                                                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                                                </button>
+                                                            </div>
+
+                                                            <!-- Questions Answer Dropdown + Add Option -->
+                                                            <div class="inline-flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                                                                <span class="px-2 py-1 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Q&A</span>
+                                                                <select onchange="updateSubTopicField('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx}, 'qaStatus', this.value)" class="px-2 py-1 text-xs font-semibold bg-transparent focus:outline-none ${st.qaStatus === 'Complete' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                                                                    ${state.dropdownOptions.qaStatuses.map(opt => `<option value="${escapeHtml(opt)}" ${st.qaStatus === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                                                                </select>
+                                                                <button onclick="addDropdownOption('qaStatuses', '${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx})" class="px-1.5 py-1 text-slate-400 hover:text-indigo-600 border-l border-slate-200 dark:border-slate-700" title="Add new Q&A option">
+                                                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                                                </button>
+                                                            </div>
+
+                                                            <!-- Toggle Notes Drawer Button -->
+                                                            <button onclick="toggleSubTopicNotesDrawer('${st.id}')" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 text-xs font-semibold hover:bg-amber-100 transition flex items-center gap-1" title="Notes & Links">
+                                                                <i class="fa-regular fa-note-sticky"></i> Notes
+                                                            </button>
+
+                                                            <!-- Schedule Sub-Chapter -->
+                                                            <button onclick="openAddRoutineModal('${cls}', '${activeSubject.id}', '${ss.id}', '${ch.id}', '${escapeHtml(st.title).replace(/'/g, "\\'")}', getTodayStr())" class="px-2 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:opacity-80" title="Schedule this sub-chapter">+ Plan</button>
+
+                                                            <button onclick="renameSubTopic('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx})" class="p-1 text-slate-400 hover:text-amber-600" title="Rename"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                                            <button onclick="deleteSubTopic('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx})" class="p-1 text-slate-400 hover:text-rose-600" title="Delete"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Notes & Attach Link Section under each Sub-Chapter -->
+                                                    ${isNoteOpen ? `
+                                                        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                                                            <div class="flex flex-col sm:flex-row gap-2">
+                                                                <textarea rows="2" onchange="updateSubTopicNote('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx}, this.value)" placeholder="Is sub-chapter ke notes yahan likhein..." class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">${escapeHtml(st.note || '')}</textarea>
+                                                            </div>
+
+                                                            <!-- Attach Link Controls (Hide link inside anchor text) -->
+                                                            <div class="flex flex-wrap items-center gap-2">
+                                                                <input type="text" id="link-label-${st.id}" placeholder="Link Text (e.g. Lecture Video / PDF)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs w-44 focus:outline-none">
+                                                                <input type="url" id="link-url-${st.id}" placeholder="Paste URL (https://...)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs flex-1 min-w-[160px] focus:outline-none">
+                                                                <button onclick="attachLinkToSubTopic('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx}, '${st.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-indigo-600 text-white text-xs font-semibold hover:opacity-90 transition flex items-center gap-1">
+                                                                    <i class="fa-solid fa-link"></i> Attach Link
+                                                                </button>
+                                                            </div>
+
+                                                            <!-- Attached Links Boxes (Clickable to open URL, hidden inside text) -->
+                                                            ${(st.links && st.links.length > 0) ? `
+                                                                <div class="flex flex-wrap gap-2 pt-1">
+                                                                    ${st.links.map((lk, lIdx) => `
+                                                                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs shadow-sm">
+                                                                            <i class="fa-solid fa-arrow-up-right-from-square text-indigo-600 dark:text-indigo-400 text-[10px]"></i>
+                                                                            <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-700 dark:text-indigo-300 hover:underline" title="${escapeHtml(lk.url)}">
+                                                                                ${escapeHtml(lk.label || lk.url)}
+                                                                            </a>
+                                                                            <button onclick="removeSubTopicLink('${activeSubject.id}', '${ss.id}', '${ch.id}', ${tIdx}, ${lIdx})" class="text-slate-400 hover:text-rose-600 ml-1" title="Remove link">
+                                                                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    `).join('')}
+                                                                </div>
+                                                            ` : ''}
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            contentArea.innerHTML = html;
+        }
+
+        // Sub-Chapter Interactive Actions (Checkbox, Notes, Hyperlinks, Dropdowns)
+        function toggleSubTopicComplete(subId, ssId, chId, idx) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (!ch || !ch.subTopics[idx]) return;
+
+            ch.subTopics[idx].completed = !ch.subTopics[idx].completed;
+            // Automatically mark chapter completed if all sub-chapters are checked
+            if (ch.subTopics.length > 0) {
+                ch.completed = ch.subTopics.every(st => st.completed);
+            }
+            saveState();
+            renderSyllabus();
+        }
+
+        function toggleSubTopicNotesDrawer(stId) {
+            expandedSubTopics[stId] = !expandedSubTopics[stId];
+            renderSyllabus();
+        }
+
+        function updateSubTopicNote(subId, ssId, chId, idx, text) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (ch && ch.subTopics[idx]) {
+                ch.subTopics[idx].note = text;
+                saveState();
+                showToast('Sub-chapter note saved!');
+            }
+        }
+
+        function attachLinkToSubTopic(subId, ssId, chId, idx, stId) {
+            const labelEl = document.getElementById(`link-label-${stId}`);
+            const urlEl = document.getElementById(`link-url-${stId}`);
+            const label = labelEl.value.trim();
+            let url = urlEl.value.trim();
+
+            if (!url) {
+                showToast('Please enter a valid URL');
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (ch && ch.subTopics[idx]) {
+                if (!ch.subTopics[idx].links) ch.subTopics[idx].links = [];
+                ch.subTopics[idx].links.push({
+                    label: label || 'Open Resource Link',
+                    url: url
+                });
+                expandedSubTopics[stId] = true;
+                saveState();
+                renderSyllabus();
+                showToast('Link attached!');
+            }
+        }
+
+        function removeSubTopicLink(subId, ssId, chId, idx, linkIdx) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (ch && ch.subTopics[idx] && ch.subTopics[idx].links) {
+                ch.subTopics[idx].links.splice(linkIdx, 1);
+                saveState();
+                renderSyllabus();
+                showToast('Link removed');
+            }
+        }
+
+        function updateSubTopicField(subId, ssId, chId, idx, field, value) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (ch && ch.subTopics[idx]) {
+                ch.subTopics[idx][field] = value;
+                saveState();
+                showToast('Status updated!');
+            }
+        }
+
+        function addDropdownOption(optionGroup, subId, ssId, chId, idx) {
+            const label = optionGroup === 'stages' ? 'Stage' : 'Questions Answer';
+            promptModal(`Add New ${label} Option`, `Dropdown mein naya option jodein:`, '', (newOpt) => {
+                if (!state.dropdownOptions[optionGroup].includes(newOpt)) {
+                    state.dropdownOptions[optionGroup].push(newOpt);
+                }
+                const cls = state.prefs.activeClass;
+                const sub = state.syllabus[cls].find(s => s.id === subId);
+                const ss = sub?.subSubjects.find(x => x.id === ssId);
+                const ch = ss?.chapters.find(c => c.id === chId);
+                if (ch && ch.subTopics[idx]) {
+                    ch.subTopics[idx][optionGroup === 'stages' ? 'stage' : 'qaStatus'] = newOpt;
+                }
+                saveState();
+                renderSyllabus();
+                showToast(`New ${label} option added!`);
+            });
+        }
+
+        // Generic Modal Helper
+        function promptModal(title, desc, defaultValue, callback) {
+            document.getElementById('modal-input-title').textContent = title;
+            document.getElementById('modal-input-desc').textContent = desc;
+            const field = document.getElementById('modal-input-field');
+            field.value = defaultValue || '';
+            modalActionCallback = callback;
+            document.getElementById('modal-input').classList.remove('hidden');
+            setTimeout(() => field.focus(), 50);
+        }
+
+        function submitInputModal() {
+            const val = document.getElementById('modal-input-field').value.trim();
+            if (!val) return;
+            if (modalActionCallback) modalActionCallback(val);
+            closeModal('modal-input');
+        }
+
+        // Subject CRUD
+        function openAddSubjectModal() {
+            const cls = state.prefs.activeClass;
+            promptModal(`Add New Subject (Class ${cls})`, 'Naye subject ka naam likhein:', '', (name) => {
+                const newSub = {
+                    id: 'sub-' + Date.now(),
+                    name: name,
+                    icon: 'fa-book-bookmark',
+                    subSubjects: [
+                        { id: 'ss-' + Date.now(), name: 'Part 1: Main Chapters', chapters: [] }
+                    ]
+                };
+                state.syllabus[cls].push(newSub);
+                state.prefs.selectedSubjectId = newSub.id;
+                saveState();
+                renderSyllabus();
+                showToast('New subject added!');
+            });
+        }
+
+        function renameSubject(subId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            if (!sub) return;
+            promptModal('Rename Subject', 'Subject ka naya naam likhein:', sub.name, (newName) => {
+                sub.name = newName;
+                saveState();
+                renderSyllabus();
+                showToast('Subject renamed!');
+            });
+        }
+
+        function deleteSubject(subId) {
+            const cls = state.prefs.activeClass;
+            if (state.syllabus[cls].length <= 1) {
+                showToast('Kam se kam ek subject hona zaroori hai');
+                return;
+            }
+            state.syllabus[cls] = state.syllabus[cls].filter(s => s.id !== subId);
+            state.prefs.selectedSubjectId = state.syllabus[cls][0].id;
+            saveState();
+            renderSyllabus();
+            showToast('Subject deleted');
+        }
+
+        // Sub-Subject CRUD
+        function openAddSubSubjectModal() {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === state.prefs.selectedSubjectId);
+            if (!sub) return;
+            promptModal(`Divide "${sub.name}" into Parts`, 'Subject ke andar naya part/section banayein:', '', (name) => {
+                sub.subSubjects.push({
+                    id: 'ss-' + Date.now(),
+                    name: name,
+                    chapters: []
+                });
+                saveState();
+                renderSyllabus();
+                showToast('Subject divided into new part!');
+            });
+        }
+
+        function renameSubSubject(subId, ssId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            if (!ss) return;
+            promptModal('Rename Part / Sub-Subject', 'Naya naam likhein:', ss.name, (newName) => {
+                ss.name = newName;
+                saveState();
+                renderSyllabus();
+                showToast('Updated!');
+            });
+        }
+
+        function deleteSubSubject(subId, ssId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            if (!sub) return;
+            sub.subSubjects = sub.subSubjects.filter(x => x.id !== ssId);
+            saveState();
+            renderSyllabus();
+            showToast('Section removed');
+        }
+
+        // Chapter CRUD
+        function addNewChapter(subId, ssId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            if (!ss) return;
+            promptModal(`Add Chapter in ${ss.name}`, 'Naye chapter ka naam likhein:', '', (title) => {
+                ss.chapters.push({
+                    id: 'ch-' + Date.now(),
+                    title: title,
+                    completed: false,
+                    subTopics: []
+                });
+                saveState();
+                renderSyllabus();
+                showToast('New chapter added!');
+            });
+        }
+
+        function renameChapter(subId, ssId, chId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (!ch) return;
+            promptModal('Rename / Change Chapter', 'Chapter ka naya naam likhein:', ch.title, (newTitle) => {
+                ch.title = newTitle;
+                saveState();
+                renderSyllabus();
+                showToast('Chapter updated!');
+            });
+        }
+
+        function deleteChapter(subId, ssId, chId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            if (!ss) return;
+            ss.chapters = ss.chapters.filter(c => c.id !== chId);
+            saveState();
+            renderSyllabus();
+            showToast('Chapter deleted');
+        }
+
+        function toggleChapterComplete(subId, ssId, chId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (ch) {
+                ch.completed = !ch.completed;
+                if (ch.subTopics && ch.subTopics.length > 0) {
+                    ch.subTopics.forEach(st => st.completed = ch.completed);
+                }
+                saveState();
+                renderSyllabus();
+            }
+        }
+
+        // Sub-Chapter CRUD
+        function addSubTopicToChapter(subId, ssId, chId) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (!ch) return;
+            const nextPartNum = (ch.subTopics?.length || 0) + 1;
+            promptModal('Add Sub-Chapter / Divided Part', `"${ch.title}" ke andar sub-chapter add karein:`, `Part ${nextPartNum}: `, (topicName) => {
+                if (!ch.subTopics) ch.subTopics = [];
+                const newSt = normalizeSubTopic(topicName);
+                ch.subTopics.push(newSt);
+                ch.completed = false;
+                expandedSubTopics[newSt.id] = true;
+                saveState();
+                renderSyllabus();
+                showToast('Sub-chapter added!');
+            });
+        }
+
+        function renameSubTopic(subId, ssId, chId, idx) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (!ch || !ch.subTopics) return;
+            promptModal('Edit Sub-Chapter', 'Sub-chapter ka naam badlein:', ch.subTopics[idx].title, (newName) => {
+                ch.subTopics[idx].title = newName;
+                saveState();
+                renderSyllabus();
+                showToast('Updated!');
+            });
+        }
+
+        function deleteSubTopic(subId, ssId, chId, idx) {
+            const cls = state.prefs.activeClass;
+            const sub = state.syllabus[cls].find(s => s.id === subId);
+            const ss = sub?.subSubjects.find(x => x.id === ssId);
+            const ch = ss?.chapters.find(c => c.id === chId);
+            if (!ch || !ch.subTopics) return;
+            ch.subTopics.splice(idx, 1);
+            saveState();
+            renderSyllabus();
+            showToast('Sub-chapter removed');
+        }
+
+        // =========================================================================
+        // 8. GOOGLE KEEP-STYLE STICKY NOTES PAGE LOGIC
+        // =========================================================================
+        const NOTE_COLOR_CLASSES = {
+            'default': 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800',
+            'amber': 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70',
+            'emerald': 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/70',
+            'sky': 'bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800/70',
+            'rose': 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70',
+            'violet': 'bg-violet-50 dark:bg-violet-950/50 border-violet-200 dark:border-violet-800/70'
+        };
+
+        function setNewNoteColor(color) {
+            newNoteColor = color;
+            document.querySelectorAll('.color-dot').forEach(dot => {
+                dot.classList.remove('ring-2', 'ring-indigo-500');
+                if (dot.dataset.color === color) dot.classList.add('ring-2', 'ring-indigo-500');
+            });
+        }
+
+        function toggleNewNotePin() {
+            newNotePinned = !newNotePinned;
+            const btn = document.getElementById('new-note-pin-btn');
+            btn.className = newNotePinned 
+                ? 'p-2 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 transition'
+                : 'p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+
+        function createStickyNote() {
+            const title = document.getElementById('new-note-title').value.trim();
+            const content = document.getElementById('new-note-content').value.trim();
+            const isChecklist = document.getElementById('new-note-checklist').checked;
+            const tag = document.getElementById('new-note-tag').value.trim();
+
+            if (!title && !content) {
+                showToast('Please write a title or note content');
+                return;
+            }
+
+            state.notes.unshift({
+                id: 'note-' + Date.now(),
+                title: title || 'Untitled Note',
+                content: content,
+                color: newNoteColor,
+                pinned: newNotePinned,
+                isChecklist: isChecklist,
+                checkedLines: [],
+                tag: tag,
+                updatedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+            });
+
+            document.getElementById('new-note-title').value = '';
+            document.getElementById('new-note-content').value = '';
+            document.getElementById('new-note-tag').value = '';
+            document.getElementById('new-note-checklist').checked = false;
+            newNotePinned = false;
+            document.getElementById('new-note-pin-btn').className = 'p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            setNewNoteColor('default');
+
+            saveState();
+            renderNotes();
+            showToast('Sticky note saved!');
+        }
+
+        function renderNotes() {
+            const query = (document.getElementById('notes-search')?.value || '').toLowerCase().trim();
+            const filtered = state.notes.filter(n => 
+                !query || 
+                n.title.toLowerCase().includes(query) || 
+                n.content.toLowerCase().includes(query) ||
+                (n.tag && n.tag.toLowerCase().includes(query))
+            );
+
+            const pinned = filtered.filter(n => n.pinned);
+            const others = filtered.filter(n => !n.pinned);
+
+            const pinnedWrapper = document.getElementById('notes-pinned-wrapper');
+            pinnedWrapper.style.display = pinned.length > 0 ? 'block' : 'none';
+
+            document.getElementById('notes-pinned-grid').innerHTML = pinned.map(n => renderSingleNoteCard(n, false)).join('');
+            document.getElementById('notes-others-grid').innerHTML = others.length > 0 
+                ? others.map(n => renderSingleNoteCard(n, false)).join('')
+                : `<p class="text-xs text-slate-400 col-span-full py-4">Koi aur note nahi hai.</p>`;
+            
+            updateStatsAndBadges();
+        }
+
+        function renderSingleNoteCard(note, isCompactDashboard) {
+            const colorClass = NOTE_COLOR_CLASSES[note.color] || NOTE_COLOR_CLASSES['default'];
+            const lines = (note.content || '').split('\n').filter(l => l.trim() !== '');
+
+            let bodyHtml = '';
+            if (note.isChecklist) {
+                bodyHtml = `<div class="space-y-1.5 mt-2">` + lines.map((line, idx) => {
+                    const checked = (note.checkedLines || []).includes(idx);
+                    return `
+                        <div onclick="toggleNoteChecklistLine('${note.id}', ${idx})" class="flex items-start gap-2 cursor-pointer text-xs sm:text-sm ${checked ? 'line-through opacity-60' : ''}">
+                            <i class="fa-regular ${checked ? 'fa-square-check text-indigo-600' : 'fa-square text-slate-400'} mt-0.5"></i>
+                            <span>${escapeHtml(line)}</span>
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            } else {
+                bodyHtml = `<p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line mt-2 leading-relaxed">${escapeHtml(note.content)}</p>`;
+            }
+
+            return `
+                <div class="${isCompactDashboard ? '' : 'masonry-item'} p-4 rounded-2xl border shadow-sm transition-all hover:shadow-md ${colorClass}">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(note.title)}</h4>
+                        <button onclick="togglePinNote('${note.id}')" class="p-1.5 rounded-lg transition ${note.pinned ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15' : 'text-slate-400 hover:text-slate-700'}" title="${note.pinned ? 'Unpin from Dashboard' : 'Pin to Dashboard Front'}">
+                            <i class="fa-solid fa-thumbtack text-xs"></i>
+                        </button>
+                    </div>
+                    ${bodyHtml}
+                    <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-black/5 dark:border-white/10">
+                        <div class="flex items-center gap-1.5">
+                            ${note.tag ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10">${escapeHtml(note.tag)}</span>` : ''}
+                            <span class="text-[10px] text-slate-400">${note.updatedAt || ''}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="cycleNoteColor('${note.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-black/5 dark:hover:bg-white/10 text-xs" title="Change Color">
+                                <i class="fa-solid fa-palette"></i>
+                            </button>
+                            <button onclick="openEditNoteModal('${note.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-black/5 dark:hover:bg-white/10 text-xs" title="Edit Note">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteStickyNote('${note.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-black/5 dark:hover:bg-white/10 text-xs" title="Delete Note">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function togglePinNote(id) {
+            const note = state.notes.find(n => n.id === id);
+            if (note) {
+                note.pinned = !note.pinned;
+                saveState();
+                renderNotes();
+                renderDashboard();
+                showToast(note.pinned ? 'Pinned to Dashboard Front!' : 'Unpinned from Dashboard');
+            }
+        }
+
+        function cycleNoteColor(id) {
+            const colors = Object.keys(NOTE_COLOR_CLASSES);
+            const note = state.notes.find(n => n.id === id);
+            if (note) {
+                const nextIdx = (colors.indexOf(note.color) + 1) % colors.length;
+                note.color = colors[nextIdx];
+                saveState();
+                renderNotes();
+                renderDashboard();
+            }
+        }
+
+        function toggleNoteChecklistLine(id, lineIdx) {
+            const note = state.notes.find(n => n.id === id);
+            if (!note) return;
+            if (!note.checkedLines) note.checkedLines = [];
+            const pos = note.checkedLines.indexOf(lineIdx);
+            if (pos === -1) note.checkedLines.push(lineIdx);
+            else note.checkedLines.splice(pos, 1);
+            saveState();
+            renderNotes();
+            renderDashboard();
+        }
+
+        function deleteStickyNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            saveState();
+            renderNotes();
+            renderDashboard();
+            showToast('Note deleted');
+        }
+
+        function openEditNoteModal(id) {
+            const note = state.notes.find(n => n.id === id);
+            if (!note) return;
+            document.getElementById('edit-note-id').value = note.id;
+            document.getElementById('edit-note-title').value = note.title;
+            document.getElementById('edit-note-content').value = note.content;
+            document.getElementById('edit-note-tag').value = note.tag || '';
+            document.getElementById('edit-note-checklist').checked = !!note.isChecklist;
+            document.getElementById('modal-edit-note').classList.remove('hidden');
+        }
+
+        function saveEditedNote() {
+            const id = document.getElementById('edit-note-id').value;
+            const note = state.notes.find(n => n.id === id);
+            if (note) {
+                note.title = document.getElementById('edit-note-title').value.trim() || 'Untitled Note';
+                note.content = document.getElementById('edit-note-content').value.trim();
+                note.tag = document.getElementById('edit-note-tag').value.trim();
+                note.isChecklist = document.getElementById('edit-note-checklist').checked;
+                saveState();
+                renderNotes();
+                renderDashboard();
+                showToast('Note updated!');
+            }
+            closeModal('modal-edit-note');
+        }
+
+        // =========================================================================
+        // 9. UTILITIES & MODAL HELPERS
+        // =========================================================================
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('modal-reset').classList.remove('hidden');
+        }
+
+        function confirmResetData() {
+            state.syllabus = normalizeSyllabusData(JSON.parse(JSON.stringify(DEFAULT_SYLLABUS)));
+            saveState();
+            closeModal('modal-reset');
+            renderSyllabus();
+            renderDashboard();
+            showToast('Default NCERT Class 9 & 10 Syllabus restored!');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
